@@ -1,4 +1,4 @@
-import { Form } from 'react-router';
+import { Form, Link } from 'react-router';
 import { cloudflareContext } from '~/lib/cloudflare-context.server';
 import { requireUser } from '~/lib/require-user.server';
 import { becomeSeller, getSellerProfile } from '~/lib/users.server';
@@ -36,11 +36,20 @@ export default function Account({ loaderData }: Route.ComponentProps) {
       <section className="rounded-lg border p-4" style={{ borderColor: 'var(--color-border)' }}>
         <h2 className="font-medium">Selling on Deskora</h2>
         {sellerProfile ? (
-          <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            {sellerProfile.stripeOnboardingComplete
-              ? 'Your seller account is set up. Listing creation lands in M2.'
-              : "You're a seller. Payout setup (Stripe Connect) lands in M5 — you can still create listings once M2 ships."}
-          </p>
+          <>
+            <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+              {sellerProfile.stripeOnboardingComplete
+                ? 'Your seller account is set up.'
+                : 'Payout setup (Stripe Connect) lands in M5 — you can still create listings now.'}
+            </p>
+            <Link
+              to="/sell"
+              className="mt-3 inline-block rounded-md px-4 py-2 text-sm font-medium text-white"
+              style={{ background: 'var(--color-accent)' }}
+            >
+              My listings
+            </Link>
+          </>
         ) : (
           <>
             <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
