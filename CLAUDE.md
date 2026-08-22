@@ -9,6 +9,40 @@ earlier internal-office-booking-tool direction — see `docs/roadmap.md` for
 that history and the ADRs for why the architecture changed. `README.md` has
 the product pitch.
 
+## Vision — this is an open-ended platform, not a fixed-scope MVP
+
+The user's explicit direction: build this **like a real Upwork/Fiverr**, and
+keep growing it — new milestones get added over time as the user asks for
+more, not capped at whatever `docs/roadmap.md` lists today. Treat the
+roadmap as "current increment," not "the ceiling."
+
+When scoping a new feature and the user hasn't specified exact behavior,
+**default to how Upwork/Fiverr would do it** — that's the standing
+depth/maturity benchmark for this project, not a lightweight/demo-only
+version of the feature. Concretely, that means things like:
+
+- Seller profiles are a real destination (bio, portfolio/listing history,
+  aggregate rating, response time, verification badges) — not just a name.
+- Reviews/ratings are two-way and tied to completed orders, with an
+  aggregate score surfaced everywhere the seller/listing appears.
+- Messaging is a real inbox (threaded, per-order and per-listing, read
+  receipts), not a contact form.
+- Payments are escrow-style (hold → release), with disputes, refunds, and
+  a visible platform commission — not a bare "pay now" button.
+- Search/discovery is faceted (category, location, price, rating, keyword)
+  with real pagination and sorting, not a single unfiltered list.
+- Admin/platform-ops tooling (moderation queue, dispute resolution, payout
+  oversight, analytics) is expected, not optional polish.
+- Notifications, audit logging, and an API for third-party integration are
+  part of the core product, not stretch goals.
+
+When a feature request is ambiguous, ask "what would the Upwork/Fiverr
+equivalent of this look like" before defaulting to the smallest possible
+implementation. Scope trimming is still fine when the user asks for it
+explicitly (e.g. the earlier decision to keep disputes manual-admin rather
+than automated arbitration — see "Out of scope" below) — the default is
+just biased toward completeness, not against it.
+
 ## Commands
 
 ```bash
