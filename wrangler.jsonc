@@ -14,9 +14,7 @@
     {
       "binding": "DB",
       "database_name": "roomly-db",
-      // Placeholder — replaced with the real UUID once `wrangler d1 create
-      // roomly-db` runs (requires a live Cloudflare session).
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "62f259f7-d0de-495b-8aa2-19a86dd9c6fe"
     }
   ],
   "durable_objects": {
