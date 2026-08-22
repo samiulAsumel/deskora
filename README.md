@@ -7,7 +7,8 @@ payment yourselves."
 
 ## Live
 
-- App + API (single Worker): _deploying — link lands after first deploy_
+- App + API (single Worker): https://deskora.sasas.workers.dev — early build,
+  photo uploads temporarily disabled pending R2 being enabled on the account
 
 ## Why this exists
 
