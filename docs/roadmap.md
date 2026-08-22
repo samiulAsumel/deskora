@@ -11,7 +11,7 @@ reasoning.
       Cloudflare Worker, Hono mounted at `/api/v1`, D1 schema for the
       marketplace data model, R2 bucket for listing images, `ListingDO`
       skeleton, updated CI/CLAUDE.md/README/ADRs
-- [ ] **M1** — Auth (httpOnly cookie sessions), user profiles, seller
+- [x] **M1** — Auth (httpOnly cookie sessions), user profiles, seller
       onboarding shell
 - [ ] **M2** — Listings CRUD + image upload (R2) + admin moderation queue
 - [ ] **M3** — Public search/browse + SSR listing detail page (SEO meta, OG
