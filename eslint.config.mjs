@@ -5,13 +5,18 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/**', '.wrangler/**', 'node_modules/**'] },
+  { ignores: ['dist/**', 'build/**', '.react-router/**', '.wrangler/**', 'node_modules/**'] },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    // app/ is isomorphic — route modules mix browser-rendered components
+    // with server-only loaders/actions (SSR), so both global sets apply.
+    // route-module files legitimately export loader/action/meta alongside
+    // the default component — that's the framework-mode contract, not a
+    // fast-refresh violation, so the rule is off for this directory.
+    files: ['app/**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
-      globals: globals.browser,
+      globals: { ...globals.browser, ...globals.worker },
     },
     plugins: {
       'react-hooks': reactHooks,
@@ -19,11 +24,11 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      'react-refresh/only-export-components': 'off',
     },
   },
   {
-    files: ['worker/**/*.ts', 'tests/**/*.ts'],
+    files: ['workers/**/*.ts', 'tests/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
@@ -32,6 +37,7 @@ export default tseslint.config(
   },
   {
     files: ['*.config.{js,mjs,ts}'],
-    languageOptions: { globals: globals.node },
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: { ecmaVersion: 2022, globals: globals.node },
   }
 );

@@ -1,14 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "roomly-api",
-  "main": "worker/index.ts",
+  "name": "roomly",
+  "main": "./workers/app.ts",
+  // Pinned below the real calendar date on purpose — the bundled miniflare
+  // in @cloudflare/vitest-pool-workers lags the live workerd release train,
+  // so a compatibility_date it doesn't recognize yet fails local tests with
+  // ERR_FUTURE_COMPATIBILITY_DATE. Bump this only after confirming `npm run
+  // test` still passes.
   "compatibility_date": "2026-08-14",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true
-  },
-  "vars": {
-    "CORS_ORIGIN": "http://localhost:5173"
   },
   "d1_databases": [
     {
@@ -17,28 +19,24 @@
       "database_id": "62f259f7-d0de-495b-8aa2-19a86dd9c6fe"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "LISTING_IMAGES",
+      "bucket_name": "roomly-listing-images"
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {
-        "name": "FLOOR_DO",
-        "class_name": "FloorDO"
+        "name": "LISTING_DO",
+        "class_name": "ListingDO"
       }
     ]
   },
   "migrations": [
     {
       "tag": "v1",
-      // SQLite-backed DO storage — proven on this account's free plan by
-      // world-kitchen-atlas's VisitCounter DO. Do not use the legacy
-      // key-value DO storage class here.
-      "new_sqlite_classes": ["FloorDO"]
+      "new_sqlite_classes": ["ListingDO"]
     }
-  ],
-  "env": {
-    "production": {
-      "vars": {
-        "CORS_ORIGIN": "https://roomly.pages.dev"
-      }
-    }
-  }
+  ]
 }

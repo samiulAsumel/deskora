@@ -1,62 +1,56 @@
 # Roomly
 
-Real-time desk and meeting room booking for modern offices. Click a desk or
-room on a color-coded floor plan to book it instantly; office admins manage
-the floor plan, approvals, and utilization reports from one dashboard.
-
-Built to replace the WhatsApp-message-and-shared-spreadsheet workflow most
-small offices actually use today — and its two failure modes: double
-bookings, and admins with no real-time visibility into what's actually free.
+A marketplace for renting or selling desks, meeting rooms, and office
+floors. List a space in minutes; buyers browse, book, and pay through the
+platform — Upwork/Fiverr-style escrow, not "contact the seller and arrange
+payment yourselves."
 
 ## Live
 
-- App: _deploying — link lands after first Pages deploy_
-- API: _deploying — link lands after first Worker deploy_
+- App + API (single Worker): _deploying — link lands after first deploy_
 
 ## Why this exists
 
-Portfolio project demonstrating full-stack ability — an interactive
-real-time frontend plus backend booking logic that is provably correct under
-concurrency, not just "usually works." See
-[`docs/adr-0001-durable-object-per-floor.md`](docs/adr-0001-durable-object-per-floor.md)
-for how double-booking is made structurally impossible rather than merely
-guarded against.
+Portfolio project demonstrating full-stack ability — a real, indexable
+marketplace (server-rendered listing pages, not an empty SPA shell) with
+backend correctness that's provably safe under concurrency, not just
+"usually works." See
+[`docs/adr-0001-durable-object-per-listing.md`](docs/adr-0001-durable-object-per-listing.md)
+for how double-booking/double-selling is made structurally impossible rather
+than merely guarded against.
 
 ## Stack
 
-- **Frontend:** Vite + React 19 + TypeScript, installable PWA (service worker
-  + IndexedDB offline queue), Tailwind CSS v4, `react-i18next` (English +
-  Arabic/RTL) → Cloudflare Pages
-- **API:** [Hono](https://hono.dev) on Cloudflare Workers, `@hono/zod-openapi`
-  for the public `/api/v1` + generated OpenAPI/Swagger UI → a standalone
-  Worker, talking to Pages over CORS (matches this account's other live
-  Cloudflare projects)
-- **Database:** Cloudflare D1 (SQLite), raw SQL with prepared statements — no
-  ORM
-- **Real-time + booking lock:** Cloudflare Durable Objects, one per floor
-  (see ADR-0001), WebSocket Hibernation for live floor-plan updates
-- **Auth:** HMAC-SHA-256 bearer tokens via WebCrypto, not cookies (see
-  ADR-0003); PBKDF2-SHA-256 password hashing (see ADR-0002)
-- **Notifications:** WhatsApp Cloud API, Twilio SMS, Resend email — behind a
-  provider interface with a mock driver as the default (admin "Outbox" page),
-  so the live demo needs zero credentials
+- **App:** [React Router v8](https://reactrouter.com) in framework mode
+  (SSR + client hydration), Tailwind CSS v4, on a single **Cloudflare
+  Worker** via `@cloudflare/vite-plugin` — see
+  [`docs/adr-0004-single-worker-ssr.md`](docs/adr-0004-single-worker-ssr.md)
+  for why this replaces the Pages+separate-Worker split used elsewhere on
+  this account
+- **Public API:** [Hono](https://hono.dev) + `@hono/zod-openapi`, mounted at
+  `/api/v1` in the same Worker — generated OpenAPI spec + Swagger UI for
+  third-party integration (M8)
+- **Database:** Cloudflare D1 (SQLite), raw SQL with prepared statements —
+  no ORM
+- **Images:** Cloudflare R2
+- **Booking/purchase lock:** one Durable Object per **listing**
+  (`ListingDO`) — see ADR-0001
+- **Payments:** Stripe Connect (Express accounts), **test mode by
+  default** — hold-then-release escrow, platform commission (M5)
+- **Auth:** httpOnly `SameSite=Lax` session cookie (viable now that app + API
+  share one origin — see ADR-0004), PBKDF2-SHA-256 password hashing (ADR-0002)
+- **Notifications:** WhatsApp Cloud API / Twilio / Resend behind a provider
+  interface with a mock driver as the default (admin "Outbox" page), so the
+  live demo needs zero credentials
 
 ## Getting started (local dev)
 
 ```bash
 npm install
 cp .dev.vars.example .dev.vars   # fill in SESSION_SECRET, PASSWORD_PEPPER (openssl rand -base64 32)
-cp .env.example .env
 
-npm run dev:api    # Worker on :8787 (D1 + Durable Objects, local)
-npm run dev        # Vite on :5173, proxies /api to :8787
-```
-
-Migrations and seed data (once M1 lands):
-
-```bash
 npm run db:migrate:local
-npm run db:seed:local
+npm run dev                      # single dev server — app + /api/v1, :5173
 ```
 
 ## Testing
@@ -64,50 +58,48 @@ npm run db:seed:local
 ```bash
 npm run lint
 npm run typecheck
-npm run test        # runs inside a real Workers runtime (workerd) via
-                     # @cloudflare/vitest-pool-workers — required to exercise
-                     # a real FloorDO under concurrent load
+npm run test        # Hono API tests run in real workerd via
+                     # @cloudflare/vitest-pool-workers. SSR itself is
+                     # verified by curling a real dev/build response, not
+                     # vitest — workers/app.ts imports a Vite virtual module
+                     # that only resolves under the real Vite/React Router
+                     # build pipeline.
 ```
 
 The concurrency test that backs the "zero double-booking" claim: N parallel
-requests for the same slot against one `FloorDO`, asserting exactly one
-succeeds. (Lands in M2 — `tests/booking-concurrency.test.ts`.)
+checkout requests for the same slot/stock against one `ListingDO`, asserting
+exactly one succeeds. (Lands in M4 — `tests/booking-concurrency.test.ts`.)
 
 ## Deploying
 
 ```bash
-npm run build        # Pages picks this up automatically on push to main
-npm run deploy:api   # wrangler deploy
+npm run deploy   # build + wrangler deploy — no Cloudflare Pages project
+                  # involved at all (see ADR-0004)
 ```
-
-> First push to a new repo on this account auto-creates a Cloudflare Pages
-> project with an empty build config (serves raw unbuilt source). Check
-> `gh api repos/samiulAsumel/roomly/commits/main/check-runs` for the
-> "Cloudflare Pages" check and patch `build_config` via the Cloudflare REST
-> API if the first deploy looks blank.
 
 ## Data model
 
-`organizations → branches → floors → resources`, with `bookings` +
-`booking_slots` (15-minute materialised slots, `UNIQUE(resource_id,
-slot_start)` — the D1-level double-booking guard) enforcing that a floor's
-availability query is a cheap index scan. Full schema in `migrations/`.
+`users → listings (desk/room/floor, rent/sale) → orders → payments`, plus
+`availability_slots`/`stock` (the D1-level double-booking guard,
+`UNIQUE(listing_id, slot_start)`), `reviews`, `messages`. Full schema in
+`migrations/`.
 
 ## Roles
 
-`employee` (books desks/rooms), `office_admin` (manages floor plan, approves
-special requests, views reports), `super_admin` (manages branches/settings).
-One shared permission matrix (`src/lib/permissions.ts`) drives both API
-middleware and frontend route guards.
+Any user can be a buyer and/or a seller — no fixed employee/admin RBAC (that
+was the old internal-tool model). `is_admin` gates platform-ops only (listing
+moderation, disputes, payouts).
 
 ## Status
 
-**M0 — scaffold.** See [`docs/roadmap.md`](docs/roadmap.md) for the full
-milestone breakdown (auth, booking engine, floor-plan UI, admin dashboard,
-notifications, reports, public API, PWA/offline, i18n, legal/marketing pages).
+**M0′ — SSR + API + D1 schema scaffold, rebuilt from the ground up after the
+product pivoted from an internal booking tool to a public marketplace.** See
+[`docs/roadmap.md`](docs/roadmap.md) for the full milestone breakdown.
 
 ## Known limitations
 
-This is a portfolio demo, not a paid product — see the requirement sheet's
-own "Avoid" note. No payment gateway (not needed — internal tool). Public
-demo data resets nightly; see `docs/demo-data.md` once M1 lands.
+Portfolio demo, not a live paid product. Stripe runs in test mode — no real
+money moves. Public demo data resets nightly (see `docs/demo-data.md` once
+M9 lands). "Selling" a room/floor is loosely-worded space access, never an
+actual real-estate title transfer (see the schema's `deal_type` comment in
+`migrations/0001_init.sql`).

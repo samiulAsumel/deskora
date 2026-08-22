@@ -1,7 +1,12 @@
 # ADR-0003: HMAC bearer tokens instead of httpOnly cookies
 
 ## Status
-Accepted
+**Superseded by [ADR-0004](adr-0004-single-worker-ssr.md).** Kept for
+history — this was correct for the Pages+separate-Worker architecture of the
+internal-tool version of this project. Once the product moved to a single
+Worker serving both the SSR app and the API (same origin), the cross-origin
+problem this ADR solves no longer exists, and httpOnly cookies (the simpler,
+more standard choice) became viable again.
 
 ## Context
 The frontend deploys to Cloudflare Pages (`roomly.pages.dev`) and the API to a

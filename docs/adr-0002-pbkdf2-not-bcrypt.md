@@ -21,5 +21,5 @@ before hashing so a stolen D1 export alone is insufficient to crack hashes.
   factor is; 100k iterations is deliberately chosen to cost single-digit
   milliseconds per request in a Worker.
 - If Workers ever gain native bcrypt/argon2 support, this can be swapped
-  behind `worker/lib/password.ts`'s single `hashPassword`/`verifyPassword`
+  behind `workers/lib/password.server.ts`'s single `hashPassword`/`verifyPassword`
   pair without touching call sites.

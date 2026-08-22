@@ -1,0 +1,66 @@
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+
+import type { Route } from './+types/root';
+import './app.css';
+
+export const meta: Route.MetaFunction = () => [
+  { title: 'Roomly — Rent or sell a desk, room, or floor' },
+  {
+    name: 'description',
+    content:
+      'A marketplace for renting or selling desks, meeting rooms, and office floors — list a space in minutes, or browse and book one near you.',
+  },
+];
+
+export const links: Route.LinksFunction = () => [
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+];
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#1e3a5f" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  let message = 'Oops!';
+  let details = 'An unexpected error occurred.';
+  let stack: string | undefined;
+
+  if (isRouteErrorResponse(error)) {
+    message = error.status === 404 ? '404' : 'Error';
+    details = error.status === 404 ? 'The requested page could not be found.' : error.statusText || details;
+  } else if (import.meta.env.DEV && error instanceof Error) {
+    details = error.message;
+    stack = error.stack;
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center gap-3 px-6 text-center">
+      <h1 className="text-3xl font-semibold">{message}</h1>
+      <p style={{ color: 'var(--color-text-muted)' }}>{details}</p>
+      {stack && (
+        <pre className="w-full overflow-x-auto rounded-md p-4 text-left text-xs" style={{ background: 'var(--color-surface)' }}>
+          <code>{stack}</code>
+        </pre>
+      )}
+    </main>
+  );
+}

@@ -1,6 +1,7 @@
-# Copy to .dev.vars for local `wrangler dev`. Never commit the real file.
+# Copy to .dev.vars for local `wrangler dev`/`npm run dev`. Never commit the
+# real file.
 
-# HMAC signing key for bearer access/refresh tokens (crypto.subtle HMAC-SHA-256).
+# Signing key for the httpOnly session cookie (crypto.subtle HMAC-SHA-256).
 # Generate: openssl rand -base64 32
 SESSION_SECRET=
 
@@ -8,6 +9,14 @@ SESSION_SECRET=
 # salt — Workers-native stand-in for bcrypt (bcrypt cannot run in the Workers
 # runtime). See docs/adr-0002-pbkdf2-not-bcrypt.md.
 PASSWORD_PEPPER=
+
+# Stripe Connect (Express accounts), test mode. Absent = checkout/escrow UI
+# still renders but payment actions no-op with a clear "test mode not
+# configured" message — the demo never depends on live keys existing.
+STRIPE_SECRET_KEY=
+STRIPE_PUBLISHABLE_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_CONNECT_CLIENT_ID=
 
 # Notification drivers — all optional. Absent = mock driver writes to the
 # `notifications` table and shows up in the admin Outbox instead of sending.
@@ -19,6 +28,6 @@ TWILIO_FROM_NUMBER=
 RESEND_API_KEY=
 RESEND_FROM_EMAIL=
 
-# Seeded demo login password (employee/office_admin/super_admin all share this
-# for the public demo). Nightly reset re-seeds against this value.
+# Seeded demo accounts (buyer + seller) for the public demo. Nightly reset
+# re-seeds against this value.
 DEMO_SEED_PASSWORD=

@@ -2,22 +2,24 @@
 
 ## What this is
 
-Real-time desk & meeting room booking platform (portfolio project, full spec
-from `web.txt` / REQ-20260822-510344). Frontend: Vite+React PWA on Cloudflare
-Pages. API: Hono Worker + D1 + Durable Objects. See `README.md` for the
-product pitch and `docs/roadmap.md` for milestone status.
+A marketplace for renting or selling desks, meeting rooms, and office
+floors (portfolio project). React Router v8 SSR + Hono API on **one**
+Cloudflare Worker, D1, R2, Durable Objects, Stripe Connect. Pivoted from an
+earlier internal-office-booking-tool direction — see `docs/roadmap.md` for
+that history and the ADRs for why the architecture changed. `README.md` has
+the product pitch.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev          # Vite dev server, :5173, proxies /api → :8787
-npm run dev:api      # wrangler dev, :8787 (D1 + Durable Objects, local)
-npm run build        # frontend build (Pages picks this up on push)
-npm run deploy:api   # wrangler deploy
+npm run dev          # single dev server, app + /api/v1, :5173
+npm run build        # react-router build (client + SSR bundles)
+npm run deploy       # build + wrangler deploy
 npm run lint
+npm run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 npm run typecheck
-npm run test         # runs in real workerd via @cloudflare/vitest-pool-workers
+npm run test         # Hono API tests in real workerd
 npm run db:migrate:local
 npm run db:seed:local
 ```
@@ -25,71 +27,90 @@ npm run db:seed:local
 ## Architecture
 
 ```
-src/         Vite + React PWA (Pages)
-worker/      Hono API + FloorDO (Worker)
-  routes/    /api/v1/* handlers, one file per resource
-  lib/       auth, password hashing, notifications, db helpers
-  middleware/  auth guard, RBAC guard, audit log, rate limit
-  durable/FloorDO.ts   one instance per floor — see docs/adr-0001
-migrations/  raw SQL, numbered, heavily commented (why each index exists)
-tests/       vitest, real Workers runtime
-docs/        ADRs + roadmap
+app/             React Router v8 framework-mode app (isomorphic)
+  routes.ts      route config
+  root.tsx       document shell, global meta/links, ErrorBoundary
+  routes/        route modules — loader/action/meta/component per file
+  lib/           shared helpers, *.server.ts = server-only (D1, auth, R2)
+workers/         Cloudflare-only code, never imported by the client bundle
+  app.ts         Worker entry — routes /api/v1/* to Hono, else to React Router SSR
+  api.ts         Hono app, the PUBLIC /api/v1 surface only
+  durable/ListingDO.ts   one instance per listing
+migrations/      raw SQL, numbered, heavily commented (why each index exists)
+tests/           vitest, real Workers runtime (workers/api.ts only — see below)
+docs/            ADRs + roadmap
 ```
 
 ## Critical conventions (these cause real bugs if missed)
 
-- **exFAT drive — no symlinks.** `.npmrc` sets `bin-links=false`. Every new
-  npm script must call the JS entrypoint directly:
-  `node node_modules/<pkg>/bin/<pkg>.js ...`, never a bare binary name or
-  anything relying on `node_modules/.bin`.
-- **No cookies for auth.** Pages and the Worker are different registrable
-  domains — httpOnly refresh cookies get blocked as third-party. Bearer
-  tokens only (ADR-0003). Never add a cookie-based auth path "for
-  convenience."
+- **exFAT drive — no symlinks.** `.npmrc` sets `bin-links=false`. Every npm
+  script calls the JS entrypoint directly:
+  `node node_modules/<pkg>/bin/<file>`, never a bare binary name — `npx`
+  doesn't work either on this drive.
+- **RR8's context system is `createContext()`/`RouterContextProvider`, not a
+  plain object.** `context.cloudflare.env` (from Cloudflare's own docs) does
+  **not** apply to this version — use `context.get(cloudflareContext)` from
+  `app/lib/cloudflare-context.server.ts`. Set once in `workers/app.ts`, read
+  in every loader/action. Getting this wrong is a silent `undefined`, not a
+  type error, if the import is missed — see ADR-0004.
+- **Never fetch our own `/api/v1` from inside a React Router loader.** Page
+  data comes from D1 directly via `app/**/*.server.ts` helpers. `/api/v1`
+  exists only for third-party callers.
+- **`workers/app.ts` can't be exercised by `vitest-pool-workers`** — it
+  imports `virtual:react-router/server-build`, a Vite virtual module that
+  only resolves under the real Vite/RR build pipeline. Tests import
+  `workers/api.ts` (the Hono app) directly instead. SSR correctness is
+  verified by curling a real `npm run dev` response — see README "Testing".
+- **No cookies-are-cross-origin problem anymore, but don't assume the old
+  bearer-token pattern still applies** — app and API share one origin now
+  (ADR-0004 supersedes ADR-0003). Use httpOnly `SameSite=Lax` cookies.
 - **No bcrypt.** Doesn't run in Workers. PBKDF2-SHA-256 via `crypto.subtle`
-  (ADR-0002) — `worker/lib/password.ts` is the only place that touches
-  password hashing.
-- **D1 has no exclusion/overlap constraint.** Double-booking defence is
-  three layers: FloorDO serialization → D1 `UNIQUE(resource_id, slot_start)`
-  on `booking_slots` → idempotency keys. Never remove one assuming another
-  covers it — they catch different failure modes (ADR-0001).
-- **Worker isolates share no memory.** Rate limiting, login throttling, and
-  any "counter" must live in D1 or a Durable Object, never a module-level
+  (ADR-0002).
+- **D1 has no exclusion/overlap constraint.** Double-booking/double-selling
+  defence is three layers: `ListingDO` serialization → D1
+  `UNIQUE(listing_id, slot_start)` on `availability_slots` → the
+  `idempotency_key` on `orders`. Never remove one assuming another covers
+  it — they catch different failure modes (ADR-0001).
+- **Worker isolates share no memory.** Rate limiting, login throttling, any
+  "counter" lives in D1 or a Durable Object, never a module-level
   `let`/`Map`.
-- **CORS lives in exactly one place** — `worker/index.ts`. If a new HTTP
-  method is added to any route, add it to `allowMethods` there too
-  (outreach-copilot shipped a real bug from forgetting this).
 - **No ORM.** Raw SQL against D1, every query `.bind()`ed. No Drizzle/Prisma.
 - **No component library.** Hand-rolled components + `lucide-react` icons.
   No shadcn/ui.
-- **RTL is a `dir` flip, not a re-skin.** Use CSS logical properties
-  (`margin-inline`, `padding-block`, etc.), never `margin-left`/`right`
-  directly, so the Arabic locale doesn't need parallel styles.
-- **Notification drivers default to mock.** `worker/lib/notifications/` — the
-  mock driver writes to the `notifications` table (admin Outbox UI). Real
-  WhatsApp/Twilio/Resend clients only activate when their env vars are set.
-  Never make the demo depend on real credentials existing.
+- **"Sell" is category-dependent.** A sold desk/furniture item = ownership of
+  a physical object changes hands. A "sold" room/floor is loosely-worded
+  space access — never build anything implying real-estate title transfer.
+- **Notification drivers default to mock.** The mock driver writes to
+  `notifications` (admin Outbox UI). Real WhatsApp/Twilio/Resend clients only
+  activate when their env vars are set. Same philosophy for Stripe: test
+  mode by default, never require live keys for the demo to work.
 
 ## Out of scope
 
-- Payment gateway — not needed, this is an internal tool (see `web.txt`).
-- Deep HR/payroll integrations — explicitly listed as "avoid" in the
-  requirement sheet.
-- Native mobile app — PWA covers "mobile app" + "offline mode" from the
-  requirement sheet in one codebase; no Expo/React Native planned.
+- Real-estate title transfer / legal property sale — explicitly not what
+  "sell a room/floor" means here (see above).
+- Native mobile app — PWA (M8) covers installable + offline in one codebase.
+- Automated dispute resolution — disputes route to a manual admin queue, not
+  an automated arbitration system.
 
 ## Working conventions
 
 - Conventional Commits, lowercase imperative subject, scoped
-  (`feat(worker): ...`, `fix(booking): ...`), **no attribution trailers** —
+  (`feat(app): ...`, `fix(workers): ...`), **no attribution trailers** —
   matches every other repo on this account.
-- Commit only when asked; push only when asked, **except** where the user's
-  global CLAUDE.md's end-of-session commit convention applies — confirm scope
-  before pushing to a shared/public state if in doubt.
+- Commit only when asked; push only when asked — except where the user's
+  global CLAUDE.md's end-of-session commit convention applies; confirm scope
+  before pushing to shared/public state if in doubt.
 - No LICENSE/CONTRIBUTING (matches outreach-copilot, portbill,
   world-kitchen-atlas).
-- Comments explain *why*, not what — especially on migrations, CORS, and
-  auth code, where a past-bug reference beats a restated comment.
-- New ADRs go in `docs/adr-000N-title.md` for any decision that deviates from
-  the user's global CLAUDE.md defaults or from this account's established
-  Cloudflare conventions.
+- Comments explain *why*, not what — especially on migrations, the RR8
+  context wiring, and payment code, where a past-bug reference beats a
+  restated comment.
+- New ADRs go in `docs/adr-000N-title.md` for any decision that deviates
+  from the user's global CLAUDE.md defaults or from this account's
+  established Cloudflare conventions.
+- When the installed version of a fast-moving dependency (React Router,
+  Vite, Cloudflare tooling) is newer than pretrained knowledge suggests,
+  verify against the real installed package (`npm view`, read the actual
+  `.d.ts`/generated template) before writing code against it — this bit us
+  once already on RR8's context API (see ADR-0004).
