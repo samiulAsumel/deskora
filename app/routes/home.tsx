@@ -18,7 +18,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       >
         <Building2 className="h-8 w-8 text-white" />
       </div>
-      <h1 className="text-3xl font-semibold">Roomly</h1>
+      <h1 className="text-3xl font-semibold">Deskora</h1>
       <p className="max-w-md text-sm" style={{ color: 'var(--color-text-muted)' }}>
         Rent or sell a desk, meeting room, or office floor. Browse, search,
         seller dashboards, and checkout land in the next milestones.

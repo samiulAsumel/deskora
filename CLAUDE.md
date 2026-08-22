@@ -1,4 +1,4 @@
-# CLAUDE.md — roomly
+# CLAUDE.md — deskora
 
 ## What this is
 

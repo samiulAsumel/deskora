@@ -1,6 +1,8 @@
 # Roadmap
 
-`roomly` pivoted from an internal desk/room booking tool (`web.txt`,
+`deskora` (originally scaffolded as "roomly", renamed once "roomly" turned
+out to already be taken as a `pages.dev` project name by someone else)
+pivoted from an internal desk/room booking tool (`web.txt`,
 REQ-20260822-510344) to a public two-sided marketplace — rent or sell a
 desk/room/floor, Upwork/Fiverr-style (seller lists → buyer discovers/books →
 escrow payment → completion → review). The milestone numbering restarts at

@@ -1,4 +1,4 @@
-# Roomly
+# Deskora
 
 A marketplace for renting or selling desks, meeting rooms, and office
 floors. List a space in minutes; buyers browse, book, and pay through the
@@ -92,9 +92,10 @@ moderation, disputes, payouts).
 
 ## Status
 
-**M0′ — SSR + API + D1 schema scaffold, rebuilt from the ground up after the
-product pivoted from an internal booking tool to a public marketplace.** See
-[`docs/roadmap.md`](docs/roadmap.md) for the full milestone breakdown.
+**M0′–M1 done** — SSR + API + D1 schema, and real auth (signup/login/logout,
+httpOnly cookie sessions, seller onboarding shell), verified end-to-end in a
+browser. See [`docs/roadmap.md`](docs/roadmap.md) for the full milestone
+breakdown.
 
 ## Known limitations
 

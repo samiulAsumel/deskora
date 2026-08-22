@@ -4,7 +4,7 @@ import { getUserById, type User } from './users.server';
 // share one origin (ADR-0004 supersedes the old bearer-token design in
 // ADR-0003). The cookie holds a random opaque token; only its SHA-256 hash
 // is ever stored in D1, so a DB read alone can't forge a session.
-const COOKIE_NAME = 'roomly_session';
+const COOKIE_NAME = 'deskora_session';
 const SESSION_DAYS = 30;
 
 async function sha256Hex(input: string): Promise<string> {

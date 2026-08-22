@@ -34,7 +34,7 @@ export default function Account({ loaderData }: Route.ComponentProps) {
       </div>
 
       <section className="rounded-lg border p-4" style={{ borderColor: 'var(--color-border)' }}>
-        <h2 className="font-medium">Selling on Roomly</h2>
+        <h2 className="font-medium">Selling on Deskora</h2>
         {sellerProfile ? (
           <p className="mt-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
             {sellerProfile.stripeOnboardingComplete

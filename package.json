@@ -1,8 +1,8 @@
 {
-  "name": "roomly",
+  "name": "deskora",
   "version": "0.2.0",
   "private": true,
-  "description": "Roomly — a marketplace for renting or selling desks, rooms, and floors. React Router v8 (SSR) + Hono API on one Cloudflare Worker, D1, R2, Durable Objects, Stripe Connect.",
+  "description": "Deskora — a marketplace for renting or selling desks, rooms, and floors. React Router v8 (SSR) + Hono API on one Cloudflare Worker, D1, R2, Durable Objects, Stripe Connect.",
   "type": "module",
   "scripts": {
     "dev": "node node_modules/@react-router/dev/bin.cjs dev",

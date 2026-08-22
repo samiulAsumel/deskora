@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "roomly",
+  "name": "deskora",
   "main": "./workers/app.ts",
   // Pinned below the real calendar date on purpose — the bundled miniflare
   // in @cloudflare/vitest-pool-workers lags the live workerd release train,
@@ -12,6 +12,10 @@
   "observability": {
     "enabled": true
   },
+  // D1/R2 resource names stay "roomly-*" — they're internal Cloudflare
+  // account identifiers only, never shown to users, and were already
+  // provisioned under the product's original name before the rename to
+  // Deskora. Not worth the churn of recreating them.
   "d1_databases": [
     {
       "binding": "DB",

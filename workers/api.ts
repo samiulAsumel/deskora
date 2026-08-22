@@ -7,7 +7,7 @@ import { Hono } from 'hono';
 const api = new Hono<{ Bindings: Env }>();
 
 api.get('/health', (c) =>
-  c.json({ status: 'ok', service: 'roomly-api', time: new Date().toISOString() })
+  c.json({ status: 'ok', service: 'deskora-api', time: new Date().toISOString() })
 );
 
 // /api/v1/listings, /orders, /users, API keys, rate limiting, and the

@@ -1,4 +1,4 @@
--- Core schema for the Roomly marketplace. Monetary values are always
+-- Core schema for the Deskora marketplace. Monetary values are always
 -- integer minor units (cents) + a currency code — never floats, to avoid
 -- rounding drift in payment reconciliation.
 

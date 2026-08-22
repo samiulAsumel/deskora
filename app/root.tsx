@@ -6,7 +6,7 @@ import type { Route } from './+types/root';
 import './app.css';
 
 export const meta: Route.MetaFunction = () => [
-  { title: 'Roomly — Rent or sell a desk, room, or floor' },
+  { title: 'Deskora — Rent or sell a desk, room, or floor' },
   {
     name: 'description',
     content:
@@ -51,7 +51,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         style={{ borderColor: 'var(--color-border)' }}
       >
         <Link to="/" className="font-semibold">
-          Roomly
+          Deskora
         </Link>
         <nav className="flex items-center gap-4 text-sm">
           {loaderData?.user ? (
