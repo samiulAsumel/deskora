@@ -23,12 +23,20 @@
       "database_id": "62f259f7-d0de-495b-8aa2-19a86dd9c6fe"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "LISTING_IMAGES",
-      "bucket_name": "roomly-listing-images"
-    }
-  ],
+  // Temporarily commented out — R2 isn't enabled on this Cloudflare account
+  // yet (dashboard billing/terms step), so a deploy referencing this binding
+  // fails at "wrangler deploy" with a 10042 error even though the bucket
+  // itself doesn't need to exist for local dev (Miniflare simulates it).
+  // Re-enable this block, run `wrangler r2 bucket create roomly-listing-images`,
+  // then redeploy once R2 is enabled — see app/lib/r2-upload.server.ts and
+  // app/routes/media.tsx, which both already guard for LISTING_IMAGES being
+  // absent so nothing else breaks in the meantime.
+  // "r2_buckets": [
+  //   {
+  //     "binding": "LISTING_IMAGES",
+  //     "bucket_name": "roomly-listing-images"
+  //   }
+  // ],
   "durable_objects": {
     "bindings": [
       {

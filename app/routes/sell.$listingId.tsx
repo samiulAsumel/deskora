@@ -31,7 +31,10 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     getStockQuantity(env.DB, listing.id),
   ]);
 
-  return { listing, images, stock };
+  // R2 is temporarily disabled on this account (see wrangler.jsonc) — show
+  // the UI as read-only for photos rather than letting an upload attempt
+  // fail with a confusing error.
+  return { listing, images, stock, photosEnabled: Boolean(env.LISTING_IMAGES) };
 }
 
 export async function action({ request, context, params }: Route.ActionArgs) {
@@ -41,6 +44,13 @@ export async function action({ request, context, params }: Route.ActionArgs) {
   const listing = await getListingById(env.DB, params.listingId);
   if (!listing || listing.sellerId !== user.id) {
     throw data('Listing not found', { status: 404 });
+  }
+
+  if (!env.LISTING_IMAGES) {
+    return data(
+      { error: 'Photo uploads are temporarily unavailable — check back soon' },
+      { status: 503 }
+    );
   }
 
   const formData = await request.formData();
@@ -68,7 +78,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 }
 
 export default function ManageListing({ loaderData, actionData }: Route.ComponentProps) {
-  const { listing, images, stock } = loaderData;
+  const { listing, images, stock, photosEnabled } = loaderData;
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-6 px-6 py-16">
@@ -115,19 +125,25 @@ export default function ManageListing({ loaderData, actionData }: Route.Componen
             ))}
           </div>
         )}
-        <Form method="post" encType="multipart/form-data" className="flex flex-col gap-2">
-          <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple />
-          {actionData && 'error' in actionData && (
-            <p className="text-sm text-red-500">{actionData.error}</p>
-          )}
-          <button
-            type="submit"
-            className="w-fit rounded-md px-4 py-2 text-sm font-medium text-white"
-            style={{ background: 'var(--color-primary)' }}
-          >
-            Upload photos
-          </button>
-        </Form>
+        {photosEnabled ? (
+          <Form method="post" encType="multipart/form-data" className="flex flex-col gap-2">
+            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple />
+            {actionData && 'error' in actionData && (
+              <p className="text-sm text-red-500">{actionData.error}</p>
+            )}
+            <button
+              type="submit"
+              className="w-fit rounded-md px-4 py-2 text-sm font-medium text-white"
+              style={{ background: 'var(--color-primary)' }}
+            >
+              Upload photos
+            </button>
+          </Form>
+        ) : (
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+            Photo uploads are temporarily unavailable — check back soon.
+          </p>
+        )}
       </section>
     </main>
   );

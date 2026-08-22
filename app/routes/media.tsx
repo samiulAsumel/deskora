@@ -9,6 +9,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const { env } = context.get(cloudflareContext);
   const key = params['*'];
   if (!key) return new Response('Not found', { status: 404 });
+  if (!env.LISTING_IMAGES) return new Response('Photo storage temporarily unavailable', { status: 503 });
 
   const object = await env.LISTING_IMAGES.get(key);
   if (!object) return new Response('Not found', { status: 404 });

@@ -5,6 +5,12 @@
 // via TypeScript's global interface merging. Keep this list in sync with
 // .dev.vars.example.
 interface Env {
+  // Optional on purpose: the real r2_buckets binding in wrangler.jsonc is
+  // temporarily commented out (R2 isn't enabled on this Cloudflare account
+  // yet). Declared here so photo-upload code can typecheck against a
+  // possibly-missing binding and degrade gracefully instead of failing to
+  // compile. Remove this line once the real binding is restored.
+  LISTING_IMAGES?: R2Bucket;
   SESSION_SECRET?: string;
   PASSWORD_PEPPER?: string;
   STRIPE_SECRET_KEY?: string;
