@@ -1,0 +1,24 @@
+# Copy to .dev.vars for local `wrangler dev`. Never commit the real file.
+
+# HMAC signing key for bearer access/refresh tokens (crypto.subtle HMAC-SHA-256).
+# Generate: openssl rand -base64 32
+SESSION_SECRET=
+
+# PBKDF2 pepper mixed into every password hash in addition to the per-user
+# salt — Workers-native stand-in for bcrypt (bcrypt cannot run in the Workers
+# runtime). See docs/adr-0002-pbkdf2-not-bcrypt.md.
+PASSWORD_PEPPER=
+
+# Notification drivers — all optional. Absent = mock driver writes to the
+# `notifications` table and shows up in the admin Outbox instead of sending.
+WHATSAPP_CLOUD_API_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+
+# Seeded demo login password (employee/office_admin/super_admin all share this
+# for the public demo). Nightly reset re-seeds against this value.
+DEMO_SEED_PASSWORD=

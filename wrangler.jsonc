@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roomly-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "CORS_ORIGIN": "http://localhost:5173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "roomly-db",
+      // Placeholder — replaced with the real UUID once `wrangler d1 create
+      // roomly-db` runs (requires a live Cloudflare session).
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "FLOOR_DO",
+        "class_name": "FloorDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      // SQLite-backed DO storage — proven on this account's free plan by
+      // world-kitchen-atlas's VisitCounter DO. Do not use the legacy
+      // key-value DO storage class here.
+      "new_sqlite_classes": ["FloorDO"]
+    }
+  ],
+  "env": {
+    "production": {
+      "vars": {
+        "CORS_ORIGIN": "https://roomly.pages.dev"
+      }
+    }
+  }
+}

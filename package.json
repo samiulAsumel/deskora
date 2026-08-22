@@ -1,0 +1,57 @@
+{
+  "name": "roomly",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Roomly — real-time desk & meeting room booking platform. Vite+React PWA on Cloudflare Pages, Hono API on Cloudflare Workers, D1 + Durable Objects.",
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js dev",
+    "dev:api": "node node_modules/wrangler/bin/wrangler.js dev",
+    "build": "node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "deploy:api": "node node_modules/wrangler/bin/wrangler.js deploy",
+    "lint": "node node_modules/eslint/bin/eslint.js .",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p worker/tsconfig.json",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "test:watch": "node node_modules/vitest/vitest.mjs",
+    "db:migrate:local": "node node_modules/wrangler/bin/wrangler.js d1 migrations apply roomly-db --local",
+    "db:migrate:remote": "node node_modules/wrangler/bin/wrangler.js d1 migrations apply roomly-db --remote",
+    "db:seed:local": "node node_modules/wrangler/bin/wrangler.js d1 execute roomly-db --local --file=./migrations/seed.sql"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "hono": "^4.13.3",
+    "i18next": "^26.4.0",
+    "lucide-react": "^1.33.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-i18next": "^17.0.12",
+    "react-router-dom": "^7.18.2",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.22.0",
+    "@cloudflare/workers-types": "^5.20260822.1",
+    "@eslint/js": "^10.0.1",
+    "@hono/zod-openapi": "^1.6.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.1.0",
+    "eslint": "^10.9.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.4",
+    "globals": "^17.11.0",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.67.0",
+    "vite": "^8.2.2",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.125.0"
+  }
+}
