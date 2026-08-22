@@ -1,4 +1,6 @@
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { cloudflareContext } from '~/lib/cloudflare-context.server';
+import { getSessionUser } from '~/lib/session.server';
 
 import type { Route } from './+types/root';
 import './app.css';
@@ -15,6 +17,12 @@ export const meta: Route.MetaFunction = () => [
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
 ];
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const { env } = context.get(cloudflareContext);
+  const user = await getSessionUser(env.DB, request);
+  return { user: user ? { displayName: user.displayName } : null };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,8 +43,36 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
-  return <Outlet />;
+export default function App({ loaderData }: Route.ComponentProps) {
+  return (
+    <>
+      <header
+        className="flex items-center justify-between border-b px-6 py-3"
+        style={{ borderColor: 'var(--color-border)' }}
+      >
+        <Link to="/" className="font-semibold">
+          Roomly
+        </Link>
+        <nav className="flex items-center gap-4 text-sm">
+          {loaderData?.user ? (
+            <Link to="/account">{loaderData.user.displayName}</Link>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link
+                to="/signup"
+                className="rounded-md px-3 py-1.5 font-medium text-white"
+                style={{ background: 'var(--color-primary)' }}
+              >
+                Sign up
+              </Link>
+            </>
+          )}
+        </nav>
+      </header>
+      <Outlet />
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

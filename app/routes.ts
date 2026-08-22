@@ -1,5 +1,10 @@
-import { type RouteConfig, index } from '@react-router/dev/routes';
+import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
-// Browse/search, listing detail (SSR), auth, dashboards, checkout land in
-// M1-M6. This is the M0' scaffold proving SSR + D1 + Tailwind wire up.
-export default [index('routes/home.tsx')] satisfies RouteConfig;
+// Browse/search, listing detail (SSR), checkout land in M2-M6.
+export default [
+  index('routes/home.tsx'),
+  route('signup', 'routes/signup.tsx'),
+  route('login', 'routes/login.tsx'),
+  route('logout', 'routes/logout.tsx'),
+  route('account', 'routes/account.tsx'),
+] satisfies RouteConfig;
