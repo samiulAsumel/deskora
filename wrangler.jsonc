@@ -37,18 +37,32 @@
   //     "bucket_name": "roomly-listing-images"
   //   }
   // ],
+  // ListingDO moved to a standalone Worker (do-worker/) so this app can also
+  // deploy to Cloudflare Pages, which cannot host a Durable Object directly
+  // — see docs/adr-0005-listing-do-split.md. script_name makes this a
+  // cross-script binding to the class as owned by deskora-listing-do,
+  // instead of this Worker owning it locally.
   "durable_objects": {
     "bindings": [
       {
         "name": "LISTING_DO",
-        "class_name": "ListingDO"
+        "class_name": "ListingDO",
+        "script_name": "deskora-listing-do"
       }
     ]
   },
+  // v1 created ListingDO locally (never actually used — M4's booking logic
+  // hadn't been built yet); v2 formally decommissions that local class now
+  // that do-worker/ owns it instead. Never edit past migration entries —
+  // append new ones.
   "migrations": [
     {
       "tag": "v1",
       "new_sqlite_classes": ["ListingDO"]
+    },
+    {
+      "tag": "v2",
+      "deleted_classes": ["ListingDO"]
     }
   ]
 }

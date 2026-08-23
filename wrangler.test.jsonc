@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Test-only variant of wrangler.jsonc, missing the LISTING_DO binding.
+  // vitest-pool-workers' Miniflare instance validates every binding at
+  // startup, even ones no test file touches — a cross-script binding
+  // (script_name: "deskora-listing-do") fails to resolve locally because
+  // that Worker isn't running in the test harness, which crashes the whole
+  // test run before a single test executes. Current tests only exercise
+  // workers/api.ts directly and never need LISTING_DO, so it's simplest to
+  // just omit it here rather than stand up a second Miniflare worker.
+  //
+  // Revisit this at M4: real ListingDO concurrency tests will need either a
+  // `miniflare.workers` auxiliary-worker entry in vitest.config.ts, or
+  // (simpler, if it still exists then) moving ListingDO back local to this
+  // config for the test run specifically.
+  "name": "deskora",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "roomly-db",
+      "database_id": "62f259f7-d0de-495b-8aa2-19a86dd9c6fe"
+    }
+  ]
+}

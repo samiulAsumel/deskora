@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Config for the Cloudflare Pages deployment specifically — kept fully
+  // separate from wrangler.jsonc (the primary `wrangler deploy` Worker
+  // config) on purpose, since a Pages project's config shape/semantics
+  // differ (pages_build_output_dir, no `main`, durable_objects as a flat
+  // array not { bindings: [...] }) and mixing them risked breaking the
+  // already-working Workers deploy. See
+  // docs/adr-0005-listing-do-split.md for the full story.
+  //
+  // Deploy: node scripts/build-pages-worker.mjs (after `npm run build`),
+  // then `wrangler pages deploy build/client --config wrangler-pages.jsonc
+  // --project-name deskora`.
+  "name": "deskora",
+  "pages_build_output_dir": "./build/client",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "roomly-db",
+      "database_id": "62f259f7-d0de-495b-8aa2-19a86dd9c6fe"
+    }
+  ],
+  "durable_objects": [
+    {
+      "binding": "LISTING_DO",
+      "class_name": "ListingDO",
+      "script_name": "deskora-listing-do"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // Standalone Worker whose only job is owning the ListingDO class — split
+  // out from the main app so the main app can also deploy to Cloudflare
+  // Pages, which cannot host a Durable Object directly. See
+  // docs/adr-0005-listing-do-split.md.
+  "name": "deskora-listing-do",
+  "main": "./listing-do.ts",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LISTING_DO",
+        "class_name": "ListingDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ListingDO"]
+    }
+  ]
+}

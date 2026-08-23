@@ -5,7 +5,17 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'build/**', '.react-router/**', '.wrangler/**', 'node_modules/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'build/**',
+      '.react-router/**',
+      '.wrangler/**',
+      'do-worker/.wrangler/**',
+      'node_modules/**',
+      '**/worker-configuration.d.ts',
+    ],
+  },
   {
     // app/ is isomorphic — route modules mix browser-rendered components
     // with server-only loaders/actions (SSR), so both global sets apply.
@@ -28,7 +38,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['workers/**/*.ts', 'tests/**/*.ts'],
+    files: ['workers/**/*.ts', 'tests/**/*.ts', 'do-worker/**/*.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,
