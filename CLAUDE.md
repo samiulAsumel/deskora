@@ -67,13 +67,28 @@ app/             React Router v8 framework-mode app (isomorphic)
   routes/        route modules — loader/action/meta/component per file
   lib/           shared helpers, *.server.ts = server-only (D1, auth, R2)
 workers/         Cloudflare-only code, never imported by the client bundle
-  app.ts         Worker entry — routes /api/v1/* to Hono, else to React Router SSR
+  app.ts         handleRequest() — routes /api/v1/* to Hono, else to React
+                 Router SSR — shared by both deploy entry points below
   api.ts         Hono app, the PUBLIC /api/v1 surface only
-  durable/ListingDO.ts   one instance per listing
+do-worker/       standalone Worker owning ListingDO (Pages can't host a DO
+                 class directly) — see ADR-0005. Own tsconfig/wrangler.jsonc.
+scripts/         build-pages-worker.mjs + pages-worker-entry.mjs — esbuild
+                 bundle for the Cloudflare Pages Advanced Mode deploy target
 migrations/      raw SQL, numbered, heavily commented (why each index exists)
 tests/           vitest, real Workers runtime (workers/api.ts only — see below)
 docs/            ADRs + roadmap
 ```
+
+Two deploy targets, one build: `wrangler.jsonc` (direct Worker deploy,
+`npm run deploy`) for `deskora.sasas.workers.dev`, and
+`wrangler-pages.jsonc` (Pages Advanced Mode) for the external custom domain
+whose DNS isn't on Cloudflare. `ListingDO` lives in `do-worker/` and is
+reached from both via a cross-script binding — see ADR-0005 for the full
+reasoning and why this doesn't reopen ADR-0004 (both targets still serve
+app + `/api/v1` from one origin per request; only the deploy mechanism
+differs). `wrangler.test.jsonc` is a test-only config without the
+`LISTING_DO` binding, since a cross-script binding can't resolve inside
+`vitest-pool-workers`'s Miniflare — see that file's comment.
 
 ## Critical conventions (these cause real bugs if missed)
 
@@ -118,6 +133,12 @@ docs/            ADRs + roadmap
   `notifications` (admin Outbox UI). Real WhatsApp/Twilio/Resend clients only
   activate when their env vars are set. Same philosophy for Stripe: test
   mode by default, never require live keys for the demo to work.
+- **No real production infrastructure until an actual client buys.** Build
+  and document everything to production quality (architecture, error
+  handling, tests, ADRs) — but stay on free/test tiers: Cloudflare free
+  plan, Stripe test mode, no purchased/live-verified domain wired
+  end-to-end, no paid third-party credentials. When a real client commits
+  to buying, that's the trigger to provision real infra, not before.
 
 ## Out of scope
 

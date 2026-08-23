@@ -7,8 +7,8 @@ payment yourselves."
 
 ## Live
 
-- App + API (single Worker): https://deskora.sasas.workers.dev — early build,
-  photo uploads temporarily disabled pending R2 being enabled on the account
+- App + API: https://deskora.sasas.workers.dev — early build, photo uploads
+  temporarily disabled pending R2 being enabled on the account
 
 ## Why this exists
 
@@ -23,19 +23,26 @@ than merely guarded against.
 ## Stack
 
 - **App:** [React Router v8](https://reactrouter.com) in framework mode
-  (SSR + client hydration), Tailwind CSS v4, on a single **Cloudflare
-  Worker** via `@cloudflare/vite-plugin` — see
+  (SSR + client hydration), Tailwind CSS v4, via `@cloudflare/vite-plugin` —
+  one shared `handleRequest()` served from **two** deploy targets: a direct
+  Cloudflare Worker (`wrangler.jsonc`, `deskora.sasas.workers.dev`) and
+  Cloudflare Pages Advanced Mode (`wrangler-pages.jsonc`, for the external
+  custom domain whose DNS isn't on Cloudflare) — see
   [`docs/adr-0004-single-worker-ssr.md`](docs/adr-0004-single-worker-ssr.md)
-  for why this replaces the Pages+separate-Worker split used elsewhere on
-  this account
+  and
+  [`docs/adr-0005-listing-do-split.md`](docs/adr-0005-listing-do-split.md)
+  for why (both still serve app + API from one origin per request; only the
+  deploy mechanism differs)
 - **Public API:** [Hono](https://hono.dev) + `@hono/zod-openapi`, mounted at
-  `/api/v1` in the same Worker — generated OpenAPI spec + Swagger UI for
-  third-party integration (M8)
+  `/api/v1` in the same request handler — generated OpenAPI spec + Swagger
+  UI for third-party integration (M8)
 - **Database:** Cloudflare D1 (SQLite), raw SQL with prepared statements —
   no ORM
 - **Images:** Cloudflare R2
 - **Booking/purchase lock:** one Durable Object per **listing**
-  (`ListingDO`) — see ADR-0001
+  (`ListingDO`), owned by its own standalone Worker (`do-worker/`) and
+  reached via a cross-script binding since Pages can't host a DO class
+  directly — see ADR-0001 and ADR-0005
 - **Payments:** Stripe Connect (Express accounts), **test mode by
   default** — hold-then-release escrow, platform commission (M5)
 - **Auth:** httpOnly `SameSite=Lax` session cookie (viable now that app + API
@@ -74,8 +81,15 @@ exactly one succeeds. (Lands in M4 — `tests/booking-concurrency.test.ts`.)
 ## Deploying
 
 ```bash
-npm run deploy   # build + wrangler deploy — no Cloudflare Pages project
-                  # involved at all (see ADR-0004)
+npm run deploy   # build + wrangler deploy — deskora.sasas.workers.dev
+
+# Standalone ListingDO Worker (only needed when do-worker/listing-do.ts changes):
+cd do-worker && wrangler deploy
+
+# Cloudflare Pages target (external custom domain — see ADR-0005):
+npm run build
+node scripts/build-pages-worker.mjs
+wrangler pages deploy build/client --config wrangler-pages.jsonc --project-name deskora
 ```
 
 ## Data model
@@ -93,10 +107,11 @@ moderation, disputes, payouts).
 
 ## Status
 
-**M0′–M1 done** — SSR + API + D1 schema, and real auth (signup/login/logout,
-httpOnly cookie sessions, seller onboarding shell), verified end-to-end in a
-browser. See [`docs/roadmap.md`](docs/roadmap.md) for the full milestone
-breakdown.
+**M0′–M2 done** — SSR + API + D1 schema; real auth (signup/login/logout,
+httpOnly cookie sessions, seller onboarding shell); listings CRUD, R2 photo
+upload, admin moderation queue. `ListingDO` exists as a skeleton only —
+booking/stock logic and the concurrency tests land in M4. See
+[`docs/roadmap.md`](docs/roadmap.md) for the full milestone breakdown.
 
 ## Known limitations
 
@@ -104,4 +119,7 @@ Portfolio demo, not a live paid product. Stripe runs in test mode — no real
 money moves. Public demo data resets nightly (see `docs/demo-data.md` once
 M9 lands). "Selling" a room/floor is loosely-worded space access, never an
 actual real-estate title transfer (see the schema's `deal_type` comment in
-`migrations/0001_init.sql`).
+`migrations/0001_init.sql`). Everything here is built to production quality,
+but real production infrastructure (paid Cloudflare plan, live Stripe keys,
+a purchased/verified domain wired end-to-end) only gets provisioned once an
+actual client commits to buying.
