@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "exceljs": "^4.4.0",
-    "hono": "^4.13.3",
+    "hono": "^4.13.7",
     "i18next": "^26.4.0",
     "isbot": "^5.2.1",
     "lucide-react": "^1.33.0",
