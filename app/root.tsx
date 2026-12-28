@@ -71,6 +71,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         </nav>
       </header>
       <Outlet />
+      <footer className="py-4 text-center text-xs opacity-70">Designed &amp; developed by samiulAsumel · Built with Claude Code</footer>
     </>
   );
 }

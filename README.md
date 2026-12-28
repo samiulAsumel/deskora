@@ -123,3 +123,7 @@ actual real-estate title transfer (see the schema's `deal_type` comment in
 but real production infrastructure (paid Cloudflare plan, live Stripe keys,
 a purchased/verified domain wired end-to-end) only gets provisioned once an
 actual client commits to buying.
+
+## Author
+
+Designed & developed by [samiulAsumel](https://github.com/samiulAsumel) · Built with Claude Code
