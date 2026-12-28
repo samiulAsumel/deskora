@@ -20,26 +20,29 @@
     "db:seed:local": "node node_modules/wrangler/bin/wrangler.js d1 execute roomly-db --local --file=./migrations/seed.sql"
   },
   "overrides": {
-    "uuid": "^11.1.1"
+    "unzipper": "^0.12.5",
+    "vitest": "4.1.12",
+    "@vitest/mocker": "4.1.12",
+    "vite": "$vite"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
-    "hono": "^4.13.3",
+    "hono": "^4.13.26",
     "i18next": "^26.4.0",
     "isbot": "^5.2.1",
     "lucide-react": "^1.33.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.12",
-    "react-router": "^8.3.0",
-    "zod": "^4.4.3"
+    "react-router": "^8.5.5",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.53.1",
+    "@cloudflare/vite-plugin": "^1.72.4",
     "@cloudflare/vitest-pool-workers": "^0.22.0",
     "@eslint/js": "^10.0.1",
     "@hono/zod-openapi": "^1.6.1",
-    "@react-router/dev": "^8.3.0",
+    "@react-router/dev": "^8.5.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
@@ -51,8 +54,8 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.67.0",
-    "vite": "^8.2.2",
-    "vitest": "^4.1.11",
-    "wrangler": "^4.125.0"
+    "vite": "^8.2.5",
+    "vitest": "4.1.12",
+    "wrangler": "^4.153.0"
   }
 }
